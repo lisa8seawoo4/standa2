@@ -5,6 +5,7 @@
 1. [Rationale](#1-rationale)
 2. [Implementation](#2-implementation)
 3. [Development](#3-development)
+4. [Documentation](#4-documentation)
 
 A set of standard contracts to be used as interfaces for any kind of bounty, either qualitative or quantitative in nature.
 
@@ -42,22 +43,30 @@ A single bounty contract can be used to pay amounts of ETH or a given token, bas
   Once a bounty is `Active`, bounty hunters can submit fulfillments for the various milestones, and the bounty issuer can approve fulfillments to pay out the rewards.
 
   In this state, the various functions which can be called are:
-    - `fulfillBounty()`:
-    - `acceptFulfillment()`:
-    - `fulfillmentPayment()`:
-    - `killBounty()`: This can only be called by the issuer, and will kill the bounty
+    - `fulfillBounty()` [**ANYONE BUT ISSUER**]:
+    - `acceptFulfillment()` [**ONLY ISSUER**]:
+    - `fulfillmentPayment()` [**FULFILLER**]:
+    - `killBounty()` [**ONLY ISSUER**]:
 
-- A bounty transitions to the `Dead` state when the issuer calls `killBounty()`, which drains the contract of its balance, less the necessary funds to pay out fulfillments which have already been accepted but aren't yet paid out
+- A bounty transitions to the `Dead` state when the issuer calls `killBounty()`, which drains the contract of its balance, less the necessary funds to pay out fulfillments which have already been accepted but aren't yet paid out.
+
+  In this state, the only functions which can be called are:
+  - `extendDeadline()` [**ONLY ISSUER**]
+  - `contribute()` [**ANYONE**]
+  - `activateBounty()` [**ONLY ISSUER**]
 
 
 
 
 ### 2.1 Invariant check pattern for _CodeBugBounty.sol_
 
-The pattern for invariant checks of bugs on smart contract code relies on the careful planning & implementation by the bounty creator.
+Code bug bounties are a specific implementation of the `StandardBounty`, where the 0th milestone is reserved for fulfillments which break a contracts invariants. Its use requires the implementation of `Bountied.sol`, with special care given to the `checkInvariants()` function that checks the correctness of the contract's state.
 
-If the invariants are not chosen correctly or their code is implemented poorly you'll probably just end up giving money away! Please be careful.
 
 ## 3. Development
 
-All the extension bounty types (particular cases like _CodeBugBounty.sol_) **musn't** break the state diagram above. They should differ in validation of state change but not in transition rules.
+All the extension bounty types (particular cases like _CodeBugBounty.sol_) **musn't** break the state transitions as described above.
+
+## 4. Documentation
+
+For thorough documentation of all functions, see [the documentation](./docs/documentation.md)
